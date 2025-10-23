@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="zh-cn">
+<head>
+  <meta charset="utf-8">
+  <title>AI 教学助手预览</title>
+  <!-- 内联样式，来源于 static/styles.css -->
+  <style>
+  :root {
+    --bg: #0f1115;
+    --panel: #151823;
+    --card: #1b1f2b;
+    --text: #e8ecf1;
+    --muted: #9aa4b2;
+    --accent: #6ea8fe;
+    --chip: #23293a;
+    --chip-hover: #2e3650;
+    --border: #2a3042;
+    --green: #62d29d;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: linear-gradient(180deg, #0e0f14, #0f1115 40%);
+    color: var(--text);
+    font: 14px/1.6 system-ui, -apple-system, Segoe UI, Roboto;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    height: 100vh;
+  }
+  .sidebar {
+    border-right: 1px solid var(--border);
+    background: var(--panel);
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    gap: 12px;
+  }
+  .brand {
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    font-size: 18px;
+  }
+  .archive-header { display: flex; }
+  .archive-header form { display: flex; gap: 8px; width: 100%; }
+  .archive-input {
+    flex: 1;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 10px;
+    border-radius: 10px;
+  }
+  .archive-btn {
+    background: var(--accent);
+    color: #08101e;
+    border: 0;
+    border-radius: 10px;
+    padding: 8px 12px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .archive-list {
+    flex: 1;
+    overflow: auto;
+    border-top: 1px dashed var(--border);
+    padding-top: 8px;
+  }
+  .archive-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 10px;
+    border-radius: 12px;
+    margin-bottom: 8px;
+  }
+  .archive-title { font-weight: 600; }
+  .archive-time { color: var(--muted); font-size: 12px; }
+  .archive-empty { color: var(--muted); }
+  .foot-note {
+    color: var(--muted);
+    font-size: 12px;
+    text-align: center;
+    margin-top: 6px;
+  }
+  .chat {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+  }
+  .chat-scroll {
+    flex: 1;
+    overflow: auto;
+    padding: 24px;
+    scroll-behavior: smooth;
+  }
+  .msg {
+    display: flex;
+    gap: 10px;
+    margin: 10px 0;
+    align-items: flex-start;
+  }
+  .msg .avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--chip);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .msg .bubble {
+    max-width: min(840px, 80%);
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    white-space: pre-wrap;
+  }
+  .msg.user { justify-content: flex-end; }
+  .msg.user .avatar {
+    order: 2;
+    background: transparent;
+    border-color: var(--border);
+    color: var(--green);
+  }
+  .msg.user .bubble {
+    order: 1;
+    background: #101423;
+    border-color: #20263a;
+  }
+  .preset-row, .quick-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 8px 0 4px 38px;
+  }
+  .chip {
+    background: var(--chip);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .chip:hover { background: var(--chip-hover); }
+  .chip.sm { padding: 6px 10px; font-size: 13px; }
+  .composer {
+    border-top: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(21,24,35,.4), rgba(21,24,35,.8));
+    padding: 12px 24px;
+    position: sticky;
+    bottom: 0;
+  }
+  .input-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  #user-input {
+    flex: 1;
+    min-height: 44px;
+    max-height: 160px;
+    resize: vertical;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--text);
+  }
+  .send-btn {
+    min-width: 96px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--accent);
+    color: #07111f;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .send-btn:hover { filter: brightness(1.05); }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">AI 教学助手</div>
+      <div class="archive-header">
+        <!-- 归档按钮暂不执行实际逻辑 -->
+        <form onsubmit="return false;">
+          <input name="title" type="text" placeholder="新会话标题…" class="archive-input">
+          <button class="archive-btn" type="submit">归档当前并新开</button>
+        </form>
+      </div>
+      <div class="archive-list">
+        <div class="archive-empty">暂无归档</div>
+      </div>
+      <div class="foot-note">最近 10 轮上下文记忆</div>
+    </aside>
+    <main class="chat">
+      <div id="chat-scroll" class="chat-scroll">
+        <!-- 开场白 -->
+        <div class="msg bot">
+          <div class="avatar">AI</div>
+          <div class="bubble">今天我们来聊聊“治理洪水”的典型案例。我准备了几个快捷问题，点击就能开始～</div>
+        </div>
+        <!-- 开场白后的按钮 -->
+        <div class="preset-row">
+          <button class="chip" data-text="美国如何治理洪水？">美国如何治理洪水？</button>
+          <button class="chip" data-text="韩国的治理思路？">韩国的治理思路？</button>
+          <button class="chip" data-text="中国的典型做法？">中国的典型做法？</button>
+        </div>
+      </div>
+      <!-- 输入区域 -->
+      <div class="composer">
+        <div class="quick-row">
+          <button class="chip sm" data-text="共同点有哪些？">共同点有哪些？</button>
+          <button class="chip sm" data-text="差异和原因？">差异和原因？</button>
+          <button class="chip sm" data-text="如果在我所在城市呢？">如果在我所在城市呢？</button>
+          <button class="chip sm" data-text="给我一个对比表">给我一个对比表</button>
+        </div>
+        <div class="input-row">
+          <textarea id="user-input" rows="1" placeholder="输入问题，回车发送…"></textarea>
+          <button id="send-btn" class="send-btn">发送</button>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script>
+  // 仅用于预览界面，按钮点击不会发送请求
+  document.addEventListener('click', function(e){
+    var btn = e.target.closest('.chip');
+    if(!btn) return;
+    var text = btn.getAttribute('data-text') || btn.textContent;
+    // 将用户消息显示在界面中
+    var chat = document.getElementById('chat-scroll');
+    var wrap = document.createElement('div');
+    wrap.className = 'msg user';
+    var bubble = document.createElement('div');
+    bubble.className = 'bubble';
+    bubble.textContent = text;
+    var avatar = document.createElement('div');
+    avatar.className = 'avatar';
+    avatar.textContent = '我';
+    wrap.appendChild(bubble);
+    wrap.appendChild(avatar);
+    chat.appendChild(wrap);
+    chat.scrollTop = chat.scrollHeight + 120;
+    // 模拟 AI 回答
+    setTimeout(function(){
+      var botWrap = document.createElement('div');
+      botWrap.className = 'msg bot';
+      var botAvatar = document.createElement('div');
+      botAvatar.className = 'avatar';
+      botAvatar.textContent = 'AI';
+      var botBubble = document.createElement('div');
+      botBubble.className = 'bubble';
+      botBubble.textContent = '（示例回应）您刚刚提到了：' + text;
+      botWrap.appendChild(botAvatar);
+      botWrap.appendChild(botBubble);
+      chat.appendChild(botWrap);
+      chat.scrollTop = chat.scrollHeight + 120;
+    }, 500);
+  });
+  // 输入框发送
+  document.getElementById('send-btn').addEventListener('click', function(){
+    var input = document.getElementById('user-input');
+    var text = input.value.trim();
+    if(!text) return;
+    input.value = '';
+    var chat = document.getElementById('chat-scroll');
+    var wrap = document.createElement('div');
+    wrap.className = 'msg user';
+    var bubble = document.createElement('div');
+    bubble.className = 'bubble';
+    bubble.textContent = text;
+    var avatar = document.createElement('div');
+    avatar.className = 'avatar';
+    avatar.textContent = '我';
+    wrap.appendChild(bubble);
+    wrap.appendChild(avatar);
+    chat.appendChild(wrap);
+    chat.scrollTop = chat.scrollHeight + 120;
+    // 模拟 AI 回答
+    setTimeout(function(){
+      var botWrap = document.createElement('div');
+      botWrap.className = 'msg bot';
+      var botAvatar = document.createElement('div');
+      botAvatar.className = 'avatar';
+      botAvatar.textContent = 'AI';
+      var botBubble = document.createElement('div');
+      botBubble.className = 'bubble';
+      botBubble.textContent = '（示例回应）您说了：' + text;
+      botWrap.appendChild(botAvatar);
+      botWrap.appendChild(botBubble);
+      chat.appendChild(botWrap);
+      chat.scrollTop = chat.scrollHeight + 120;
+    }, 500);
+  });
+  // 发送回车快捷键
+  document.getElementById('user-input').addEventListener('keydown', function(e){
+    if(e.key === 'Enter' && !e.shiftKey){
+      e.preventDefault();
+      document.getElementById('send-btn').click();
+    }
+  });
+  </script>
+</body>
+</html>

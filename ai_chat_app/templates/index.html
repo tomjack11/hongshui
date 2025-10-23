@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-cn">
+<head>
+  <meta charset="utf-8">
+  <title>AI 教学助手</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="/static/styles.css" rel="stylesheet">
+</head>
+<body>
+  <div class="layout">
+    <!-- 左侧：会话/归档 -->
+    <aside class="sidebar">
+      <div class="brand">AI 教学助手</div>
+
+      <div class="archive-header">
+        <button id="new-chat-btn" class="archive-btn" type="button">新建会话</button>
+      </div>
+
+      <div class="archive-list">
+        {% if archives|length == 0 %}
+          <div class="archive-empty">暂无归档</div>
+        {% else %}
+          {% for a in archives %}
+            <div class="archive-item" title="{{ a.title }}">
+              <div class="archive-title">{{ a.title }}</div>
+              <div class="archive-time">{{ a.created_at }}</div>
+            </div>
+          {% endfor %}
+        {% endif %}
+      </div>
+      <div class="foot-note">本会话记忆最近 {{ MEMORY_TURNS }} 轮上下文</div>
+    </aside>
+
+    <!-- 右侧：聊天 -->
+    <main class="chat">
+      <div id="chat-scroll" class="chat-scroll">
+        {% for m in active_messages %}
+          {% if m.role == 'assistant' %}
+            <div class="msg bot">
+              <div class="avatar">AI</div>
+              <div class="bubble">{{ m.content }}</div>
+            </div>
+          {% else %}
+            <div class="msg user">
+              <div class="avatar">我</div>
+              <div class="bubble">{{ m.content }}</div>
+            </div>
+          {% endif %}
+        {% endfor %}
+
+        {% if active_messages|length == 1 and active_messages[0].role == 'assistant' %}
+          <div class="preset-row">
+            {% for b in opening_buttons %}
+              <button class="chip" data-text="{{ b }}">{{ b }}</button>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- 输入区：上方 4 个快捷按钮 -->
+      <div class="composer">
+        <div class="quick-row">
+          {% for b in quick_buttons %}
+            <button class="chip sm" data-text="{{ b }}">{{ b }}</button>
+          {% endfor %}
+        </div>
+        <div class="input-row">
+          <textarea id="user-input" rows="1" placeholder="输入问题，回车发送…"></textarea>
+          <button id="send-btn" class="send-btn">发送</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
